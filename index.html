@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolySolve | Coefficient Form</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --input-bg: #f8fafc;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; }
+        header p { opacity: 0.9; font-size: 0.9rem; margin-top: 0.25rem; }
+
+        main { padding: 2rem; }
+
+        /* Controls Section */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        select {
+            padding: 0.5rem 2rem 0.5rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background-color: var(--input-bg);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* Coefficient Grid */
+        .coeff-container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 2rem;
+            justify-content: center;
+            background: var(--input-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px dashed var(--border);
+        }
+
+        .term {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .coeff-input {
+            width: 70px;
+            padding: 0.5rem;
+            text-align: center;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .coeff-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .var-label {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            font-size: 1.2rem;
+            color: var(--text);
+        }
+
+        .sup {
+            font-size: 0.7rem;
+            vertical-align: super;
+            font-style: normal;
+        }
+
+        .operator {
+            font-weight: bold;
+            color: var(--text-light);
+            margin: 0 2px;
+        }
+
+        .action-btn {
+            display: block;
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover { background: var(--primary-hover); }
+
+        /* Results Area */
+        #results-area { display: none; margin-top: 2rem; }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid-layout { grid-template-columns: 1fr; }
+            .controls { flex-direction: column; align-items: flex-start; }
+            .coeff-container { padding: 1rem; }
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            background: white;
+        }
+
+        h3 { margin-bottom: 1rem; font-size: 1.1rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; }
+
+        ul { list-style: none; max-height: 300px; overflow-y: auto; }
+        li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--bg);
+            font-family: monospace;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tag {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            font-family: sans-serif;
+            text-transform: uppercase;
+        }
+        .tag-real { background: #dcfce7; color: #166534; }
+        .tag-complex { background: #f1f5f9; color: #475569; }
+
+        canvas {
+            width: 100%;
+            height: 300px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+
+        .error-msg {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            display: none;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Polynomial Solver</h1>
+        <p>Numerical Root Finder (Max Degree 10)</p>
+    </header>
+
+    <main>
+        <!-- Step 1: Select Degree -->
+        <div class="controls">
+            <label for="degreeSelect"><strong>Step 1:</strong> Select Degree (Highest Power)</label>
+            <select id="degreeSelect" onchange="generateInputs()">
+                <option value="1">1 (Linear)</option>
+                <option value="2" selected>2 (Quadratic)</option>
+                <option value="3">3 (Cubic)</option>
+                <option value="4">4 (Quartic)</option>
+                <option value="5">5 (Quintic)</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+            </select>
+        </div>
+
+        <!-- Step 2: Input Coefficients -->
+        <label style="display:block; margin-bottom: 0.5rem;"><strong>Step 2:</strong> Enter Coefficients</label>
+        <div id="coeffInputs" class="coeff-container">
+            <!-- Inputs generated by JS -->
+        </div>
+
+        <div class="error-msg" id="errorMsg"></div>
+        <button class="action-btn" onclick="solve()">Calculate Roots & Graph</button>
+
+        <!-- Results -->
+        <div id="results-area">
+            <div class="grid-layout">
+                <div class="card">
+                    <h3>Roots</h3>
+                    <ul id="rootsList"></ul>
+                </div>
+                <div class="card">
+                    <h3>Graph (Real Axis)</h3>
+                    <canvas id="graphCanvas"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // --- Logic for Generating Inputs ---
+
+    function generateInputs() {
+        const degree = parseInt(document.getElementById('degreeSelect').value);
+        const container = document.getElementById('coeffInputs');
+        container.innerHTML = '';
+
+        for (let i = degree; i >= 0; i--) {
+            const termDiv = document.createElement('div');
+            termDiv.className = 'term';
+
+            // Input field
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.step = 'any';
+            input.className = 'coeff-input';
+            input.dataset.power = i;
+            // Default 1 for highest power, 0 for others to make it user friendly
+            if (i === degree) input.value = 1;
+            else input.placeholder = '0';
+            
+            termDiv.appendChild(input);
+
+            // Label (x^n)
+            if (i > 0) {
+                const label = document.createElement('span');
+                label.className = 'var-label';
+                
+                if (i === 1) {
+                    label.innerHTML = 'x';
+                } else {
+                    label.innerHTML = `x<span class="sup">${i}</span>`;
+                }
+                termDiv.appendChild(label);
+            }
+
+            // Plus sign
+            if (i > 0) {
+                const op = document.createElement('span');
+                op.className = 'operator';
+                op.innerText = '+';
+                termDiv.appendChild(op);
+            } else {
+                const eq = document.createElement('span');
+                eq.className = 'operator';
+                eq.innerText = '= 0';
+                termDiv.appendChild(eq);
+            }
+
+            container.appendChild(termDiv);
+        }
+    }
+
+    // Initialize inputs on load
+    window.onload = generateInputs;
+
+
+    // --- Math Engine (Durand-Kerner Method) ---
+
+    class Complex {
+        constructor(re, im = 0) { this.re = re; this.im = im; }
+        add(c) { return new Complex(this.re + c.re, this.im + c.im); }
+        sub(c) { return new Complex(this.re - c.re, this.im - c.im); }
+        mul(c) { return new Complex(this.re * c.re - this.im * c.im, this.re * c.im + this.im * c.re); }
+        div(c) {
+            const denom = c.re * c.re + c.im * c.im;
+            return new Complex((this.re * c.re + this.im * c.im) / denom, (this.im * c.re - this.re * c.im) / denom);
+        }
+        magSq() { return this.re * this.re + this.im * this.im; }
+        isReal() { return Math.abs(this.im) < 1e-7; }
+        toString() {
+            const re = Math.abs(this.re) < 1e-9 ? 0 : this.re;
+            const im = Math.abs(this.im) < 1e-9 ? 0 : this.im;
+            if (im === 0) return `${Number(re.toFixed(5))}`;
+            const sign = im < 0 ? "-" : "+";
+            return `${Number(re.toFixed(5))} ${sign} ${Number(Math.abs(im).toFixed(5))}i`;
+        }
+    }
+
+    function getCoefficients() {
+        const inputs = Array.from(document.querySelectorAll('.coeff-input'));
+        // Inputs are generated from High power to Low power (x^n ... x^0)
+        // We map them to an array
+        const coeffs = inputs.map(input => {
+            const val = parseFloat(input.value);
+            return isNaN(val) ? 0 : val;
+        });
+
+        // Strip leading zeros if user entered 0 for highest degree
+        while(coeffs.length > 1 && coeffs[0] === 0) {
+            coeffs.shift();
+        }
+        return coeffs;
+    }
+
+    function evalPoly(coeffs, z) {
+        let result = new Complex(coeffs[0]);
+        for (let i = 1; i < coeffs.length; i++) {
+            result = result.mul(z).add(new Complex(coeffs[i]));
+        }
+        return result;
+    }
+
+    function findRoots(coeffs) {
+        const degree = coeffs.length - 1;
+        const a0 = coeffs[0];
+        const normCoeffs = coeffs.map(c => c / a0); // Monic
+
+        // Initial guesses: spread around unit circle
+        let roots = [];
+        // Radius based on Cauchy bound
+        const radius = 1 + Math.max(...normCoeffs.slice(1).map(Math.abs));
+        
+        for(let i=0; i<degree; i++) {
+            // Add offset to angle to avoid symmetry traps
+            const angle = (2 * Math.PI * i) / degree + 0.33; 
+            roots.push(new Complex(radius * Math.cos(angle), radius * Math.sin(angle)));
+        }
+
+        // Iteration
+        for(let iter=0; iter<100; iter++) {
+            let maxDiff = 0;
+            const nextRoots = [];
+            for(let i=0; i<degree; i++) {
+                const z = roots[i];
+                const pVal = evalPoly(normCoeffs, z);
+                let denominator = new Complex(1, 0);
+                for(let j=0; j<degree; j++) {
+                    if (i !== j) denominator = denominator.mul(z.sub(roots[j]));
+                }
+                const offset = pVal.div(denominator);
+                nextRoots.push(z.sub(offset));
+                if(offset.magSq() > maxDiff) maxDiff = offset.magSq();
+            }
+            roots = nextRoots;
+            if(maxDiff < 1e-22) break;
+        }
+        
+        // Sort for nice display
+        roots.sort((a, b) => {
+            if(a.isReal() && !b.isReal()) return -1;
+            if(!a.isReal() && b.isReal()) return 1;
+            return a.re - b.re;
+        });
+        return roots;
+    }
+
+    // --- Graphing ---
+
+    function drawGraph(coeffs, roots) {
+        const canvas = document.getElementById('graphCanvas');
+        const ctx = canvas.getContext('2d');
+        // Handle High DPI displays
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        
+        const w = rect.width;
+        const h = rect.height;
+
+        // Determine Range
+        const realRoots = roots.filter(r => r.isReal()).map(r => r.re);
+        let minX = -5, maxX = 5;
+        if (realRoots.length > 0) {
+            minX = Math.min(...realRoots) - 2;
+            maxX = Math.max(...realRoots) + 2;
+        }
+
+        // Evaluate polynomial for real numbers
+        const f = (x) => {
+            let res = coeffs[0];
+            for(let i=1; i<coeffs.length; i++) res = res * x + coeffs[i];
+            return res;
+        };
+
+        // Determine Y Range
+        let minY = Infinity, maxY = -Infinity;
+        for(let i=0; i<=50; i++) {
+            const x = minX + (maxX - minX) * (i/50);
+            const y = f(x);
+            if(y < minY) minY = y;
+            if(y > maxY) maxY = y;
+        }
+        let rangeY = maxY - minY || 10;
+        minY -= rangeY * 0.1;
+        maxY += rangeY * 0.1;
+
+        const mapX = (x) => (x - minX) / (maxX - minX) * w;
+        const mapY = (y) => h - (y - minY) / (maxY - minY) * h;
+
+        ctx.clearRect(0,0,w,h);
+
+        // Grid Lines
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        // X-axis
+        const y0 = mapY(0);
+        if(y0 > 0 && y0 < h) {
+            ctx.strokeStyle = '#94a3b8';
+            ctx.moveTo(0, y0); ctx.lineTo(w, y0);
+        }
+        // Y-axis
+        const x0 = mapX(0);
+        if(x0 > 0 && x0 < w) {
+            ctx.strokeStyle = '#94a3b8';
+            ctx.moveTo(x0, 0); ctx.lineTo(x0, h);
+        }
+        ctx.stroke();
+
+        // Plot Function
+        ctx.beginPath();
+        ctx.strokeStyle = '#4f46e5';
+        ctx.lineWidth = 2.5;
+        let start = false;
+        for(let px=0; px<=w; px++) {
+            const x = minX + (px/w)*(maxX - minX);
+            const y = f(x);
+            const py = mapY(y);
+            
+            // Avoid drawing infinity lines
+            if(py < -h || py > 2*h) { start = false; continue; }
+            
+            if(!start) { ctx.moveTo(px, py); start = true; }
+            else { ctx.lineTo(px, py); }
+        }
+        ctx.stroke();
+
+        // Plot Roots
+        realRoots.forEach(r => {
+            ctx.beginPath();
+            ctx.fillStyle = '#ef4444';
+            ctx.arc(mapX(r), mapY(0), 5, 0, Math.PI*2);
+            ctx.fill();
+        });
+    }
+
+    // --- Main Execution ---
+
+    function solve() {
+        const errorEl = document.getElementById('errorMsg');
+        const resultsArea = document.getElementById('results-area');
+        const rootsList = document.getElementById('rootsList');
+        
+        errorEl.style.display = 'none';
+        resultsArea.style.display = 'none';
+        rootsList.innerHTML = '';
+
+        try {
+            const coeffs = getCoefficients();
+            
+            if(coeffs.length < 2 || coeffs[0] === 0) {
+                throw new Error("Equation degree must be at least 1. Please ensure the highest term coefficient is not 0.");
+            }
+
+            const roots = findRoots(coeffs);
+
+            // Display Roots
+            roots.forEach(r => {
+                const li = document.createElement('li');
+                
+                const valSpan = document.createElement('span');
+                valSpan.innerText = r.toString();
+                
+                const tag = document.createElement('span');
+                tag.className = 'tag ' + (r.isReal() ? 'tag-real' : 'tag-complex');
+                tag.innerText = r.isReal() ? 'Real' : 'Complex';
+                
+                li.appendChild(valSpan);
+                li.appendChild(tag);
+                rootsList.appendChild(li);
+            });
+
+            resultsArea.style.display = 'block';
+            drawGraph(coeffs, roots);
+
+        } catch(e) {
+            errorEl.innerText = e.message;
+            errorEl.style.display = 'block';
+        }
+    }
+
+</script>
+</body>
+</html>
